@@ -2610,6 +2610,8 @@ const soundscape = (() => {
       gain.setTargetAtTime(0, t, fade);
       src.stop(t + fade * 5);
       active.delete(src);
+      // A scene-wide hush can cancel a keystroke before its onended event.
+      keys.delete(src);
       breaths.delete(src);
     }
   }
