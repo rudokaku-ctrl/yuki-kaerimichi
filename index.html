@@ -3992,7 +3992,8 @@ function letterbox(prev,pursuit){
  if(prev.title||prev.movie!==h.movie)
   carriedIn=!prev.title&&prev.movie===22&&h.movie>=5&&h.movie<=7?prev.time:0;
  const ramp=Math.min(.6,duration/2);
- const left=h.movie===22?Infinity:duration-time;
+ // Keep the bars in place under the village and rescue fades into credits.
+ const left=h.movie===22||h.movie===4||h.movie===8?Infinity:duration-time;
  const k=Math.max(0,Math.min(1,(time+carriedIn)/ramp,left/ramp));
  el("bars").style.setProperty("--offset",(100*(1-k*k*(3-2*k)))+"%");
  const hint=h.rescueChoice!=null?"W / S 選択　E / Space / Enter 決定":
