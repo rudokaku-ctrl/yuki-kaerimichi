@@ -93,8 +93,8 @@ main[data-background="3"]{--text-shade:.85}
 .veil{background:#030b15c9;display:grid;place-items:center;backdrop-filter:blur(5px)}
 #pause h2,#help h2,#settings h2{font-size:2.48cqw;letter-spacing:.38em}
 #pause nav{margin:2.85cqw auto 0}
-#help section{width:45cqw}
-dl{font:1.32cqw/2.14 var(--sans);display:grid;grid-template-columns:1fr 1fr}
+#help section{width:28cqw}
+dl{font:1.48cqw/2.5 var(--sans);display:grid;grid-template-columns:1fr 1fr}
 dd,dt{margin:0;border-bottom:1px solid #aabbd433}dd{color:#f8c398}
 #settings{background:radial-gradient(ellipse at 50% 40%,#0d1e2de8,#030a13f2)}
 #settings section{width:86cqw}
@@ -177,8 +177,11 @@ dd,dt{margin:0;border-bottom:1px solid #aabbd433}dd{color:#f8c398}
 <footer><button id="scenesClose"><kbd>Esc</kbd> 戻る</button><p>通常のセーブ・クリア記録には影響しません</p></footer>
 </section></div>
 <div id="help" class="veil full" role="dialog" aria-modal="true" aria-labelledby="helpHeading" hidden><section><h2 id="helpHeading">操作方法</h2>
-<dl><dt>移動</dt><dd>W A S D</dd><dt>視点</dt><dd>マウス ／ 矢印キー</dd><dt>走る</dt><dd>Shift 長押し</dd><dt>調べる・ページを送る</dt><dd>E</dd><dt>地図を開く・閉じる</dt><dd>M</dd><dt>地図を近くで見る</dt><dd>右クリック長押し ＋ マウス移動</dd><dt>一時停止・本を閉じる</dt><dd>Esc</dd><dt>ムービーを飛ばす</dt><dd>Space 1.5秒長押し</dd></dl>
-<p style="font:1.13cqw/1.8 var(--sans)">調べたいものに近づき、正面を向いてください。<br>探索中のひと言とムービーの台詞は自動で進みます。<br>長い会話や大切な場面では、E で全文を表示し、もう一度押すと次へ進みます。<br>進行状況はこのブラウザーに自動保存されます。</p>
+<dl>
+ <dt>移動</dt><dd>WASD</dd>
+ <dt>選択</dt><dd>E</dd>
+ <dt>スキップ</dt><dd>スペース</dd>
+</dl>
 <nav style="margin-top:1.5cqw"><button id="return">戻る</button></nav></section></div>
 <div id="settings" class="veil full" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
 <section>
@@ -4022,7 +4025,7 @@ function letterbox(prev,pursuit){
  const left=h.movie===22||h.movie===4||h.movie===8?Infinity:duration-time;
  const k=Math.max(0,Math.min(1,(time+carriedIn)/ramp,left/ramp));
  el("bars").style.setProperty("--offset",(100*(1-k*k*(3-2*k)))+"%");
- const hint=h.rescueChoice!=null?"W / S 選択　E / Space / Enter 決定":
+ const hint=h.rescueChoice!=null?"W / S 選択　E / Space 決定":
   h.rescueTalk?"E 長押し　1.5倍速":"";
  put("skip",hint);
  show("skip",!!hint);
@@ -4141,6 +4144,13 @@ function frame(now){
 function fail(e){console.error(e);show("boot",true);put("boot","起動エラー　"+String(e)+"　／　WebGL 2 対応の Chrome または Edge で開いてください。")}
 addEventListener("keydown",e=>{
  if(!engine||e.isComposing)return;
+ // Prevent implicit button activation, including the numeric keypad.
+ if(e.key==="Enter"){e.preventDefault();return}
+ if(e.code==="KeyE"&&(menuPanel||h.title||h.paused)&&document.activeElement instanceof HTMLButtonElement){
+  e.preventDefault();
+  if(!e.repeat)document.activeElement.click();
+  return;
+ }
  if(menuPanel){
   if(e.code==="Escape"&&!e.repeat){e.preventDefault();closePanel()}
   return;
@@ -4152,12 +4162,12 @@ addEventListener("keydown",e=>{
   return;
  }
  if(h.clear){e.preventDefault();return}
- if(h.title){if(!e.repeat&&e.code==="Enter"&&document.activeElement===document.body)start(get(SLOT)?1:0);return}
+ if(h.title){if(!e.repeat&&e.code==="KeyE"&&document.activeElement===document.body)start(get(SLOT)?1:0);return}
  if(h.paused){
   if(!e.repeat&&e.code==="Escape"){e.preventDefault();ask(3);document.activeElement?.blur()}
   return;
  }
- if(h.movie===8&&["KeyE","Enter"].includes(e.code)){
+ if(h.movie===8&&e.code==="KeyE"){
   e.preventDefault();
   if(e.repeat||replyKeys.has(e.code))return;
   replyKeys.add(e.code);
